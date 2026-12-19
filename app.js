@@ -75,7 +75,7 @@ function render() {
   const pages = { home, settings, learn: learnHome, mod: modView, lesson: lessonView, screen: screenView, players: playersView, player: playerView, cards: cardsView };
   $("app").innerHTML = pages[view.p]();
   $("tabbar").innerHTML = TABS.map(([k, ic, t]) => `<button class="${tabOf(view.p) === k ? "on" : ""}" onclick="go({p:'${k}'})"><span>${ic}</span>${t}</button>`).join("");
-  $("fab").classList.toggle("on", ["lesson", "mod", "screen", "player"].includes(view.p));
+  $("fab").classList.toggle("on", ["lesson", "mod", "player"].includes(view.p) || (view.p === "screen" && !scr));
   if (view.p === "lesson") { glossify($("lessonBody")); bindSwipe() }
   paintSync();
 }
@@ -199,10 +199,10 @@ function quizTab(mod) {
 
 // ───────── FLAGS ─────────
 const TESTS = [
-  { k: "ir", t: "Internal rotation (IR)", pic: "ir", cue: ["On back, arm 90° out, elbow 90°, towel under the arm", "PIN the front of the shoulder", "Forearm falls toward the feet", "Stop when the shoulder rolls up into your hand"] },
-  { k: "er", t: "External rotation (ER)", pic: "er", cue: ["Same setup as IR", "Forearm falls back toward the head", "Stop at firm feel or if the low back arches"] },
-  { k: "fl", t: "Flexion (overhead reach)", pic: "flex", cue: ["On back, knees bent, low back flat", "Straight arm overhead, thumb up", "Stop when the low back starts to arch"], opt: true },
-  { k: "cb", t: "Cross-body reach", pic: "cross", cue: ["Pin the outside edge of the shoulder blade", "Arm straight up, then across the chest", "Stop when the blade lifts into your hand; measure from straight up"], opt: true }
+  { k: "ir", t: "Internal rotation (IR)", pic: "ir", vid: "rot", cue: ["On back, arm 90° out, elbow 90°, towel under the arm", "PIN the front of the shoulder", "Forearm falls toward the feet", "Stop when the shoulder rolls up into your hand"] },
+  { k: "er", t: "External rotation (ER)", pic: "er", vid: "rot", cue: ["Same setup as IR", "Forearm falls back toward the head", "Stop at firm feel or if the low back arches"] },
+  { k: "fl", t: "Flexion (overhead reach)", pic: "flex", vid: "flex", cue: ["On back, knees bent, low back flat", "Straight arm overhead, thumb up", "Stop when the low back starts to arch"], opt: true },
+  { k: "cb", t: "Cross-body reach", pic: "cross", vid: "crosstest", cue: ["Pin the outside edge of the shoulder blade", "Arm straight up, then across the chest", "Stop when the blade lifts into your hand; measure from straight up"], opt: true }
 ];
 function flags(e) {
   const out = [], hs = e.level === "HS / youth", has = k => e["g_" + k] != null && e["t_" + k] != null && e["g_" + k] !== "" && e["t_" + k] !== "";
@@ -227,7 +227,7 @@ function screenView() {
   if (!scr) return `<h1>Screen</h1><div class="mut" style="margin-bottom:12px">Guided screen: one test at a time, glove arm first. Measure before throwing or lifting.</div><button class="go" onclick="startScreen()"><span style="font-size:26px">📐</span><span>Start a new screen<small>About 5 minutes per player</small></span></button>
     ${players().length ? `<div class="card"><h3>Retest a player</h3>${players().slice(0, 8).map(p => `<button class="row" onclick='startScreen(${JSON.stringify({ name: p.name, pos: p.last.pos, level: p.last.level })})'><div class="t"><b>${esc(p.name)}</b><div class="mut">${esc(p.last.pos || "")} · last ${p.days}d ago</div></div>${p.due ? '<span class="pill blue">DUE</span>' : ""}</button>`).join("")}</div>` : ""}`;
   const st = scr.step, total = TESTS.length + 2, e = scr.e;
-  const head = `<div class="top"><button class="ib" onclick="if(confirm('Quit this screen? It won\\'t be saved.')){scr=null;render()}">✕</button><div class="sp"></div><span class="mut">Step ${st + 1} of ${total}</span></div><div class="steps">${Array.from({ length: total }, (_, k) => `<i class="${k <= st ? "on" : ""}"></i>`).join("")}</div>`;
+  const head = `<div class="top"><button class="ib" onclick="if(confirm('Quit this screen? It won\\'t be saved.')){scr=null;render()}">✕</button><div class="sp"></div><span class="mut">Step ${st + 1} of ${total}</span><button class="ib" onclick="openSheet()" aria-label="Cheat cards">🃏</button></div><div class="steps">${Array.from({ length: total }, (_, k) => `<i class="${k <= st ? "on" : ""}"></i>`).join("")}</div>`;
   if (st === 0) {
     const names = [...new Set(S.logs.shoulder.map(x => x.name))];
     return head + `<div class="card"><h2>Who are you screening?</h2><label>Player</label><input id="sn" list="pnames" value="${esc(e.name || "")}" autocomplete="off"><datalist id="pnames">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
@@ -239,6 +239,7 @@ function screenView() {
   if (st <= TESTS.length) {
     const T = TESTS[st - 1];
     return head + `<div class="card"><h2>${T.t}</h2>${PIC[T.pic]}<ul style="margin:0 0 6px;padding-left:20px">${T.cue.map(c => `<li>${c}</li>`).join("")}</ul>
+    ${T.vid ? `<a class="btn s2" style="text-align:center;text-decoration:none;margin:0 0 6px" target="_blank" href="${COURSE.videos[T.vid].u}">▶ Watch how: ${COURSE.videos[T.vid].t}</a>` : ""}
     <div class="g2 big"><div><label>Glove arm °</label><input id="g" type="number" inputmode="numeric" value="${e["g_" + T.k] ?? ""}"></div><div><label>Throwing arm °</label><input id="t" type="number" inputmode="numeric" value="${e["t_" + T.k] ?? ""}"></div></div>
     <button class="painbtn ${e.pain ? "on" : ""}" onclick="scrKeep();scr.e.pain=!scr.e.pain;render()">${e.pain ? "⚠️ Pain reported — this player will be flagged REFER" : "Pain during this test? Tap here"}</button>
     <div class="btns"><button class="btn s2" onclick="scrKeep();scr.step--;render()">‹ Back</button><button class="btn" onclick="scrNext(${T.opt ? 1 : 0})">${T.opt ? "Next ›" : "Next ›"}</button></div>

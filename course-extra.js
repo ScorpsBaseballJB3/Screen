@@ -6,6 +6,7 @@ COURSE.videos = {
   gonio: { t: "Goniometer basics (OT/PT open course video)", u: "https://slcc.pressbooks.pub/otaphysicaldysfunction/?p=93" },
   rot:   { t: "Shoulder IR/ER setup & landmarks (Physiopedia)", u: "https://www.physio-pedia.com/Goniometry:_Shoulder_Internal_%26_External_Rotation" },
   flex:  { t: "Shoulder flexion demo (search)", u: YT("shoulder flexion goniometer supine measurement physical therapy") },
+  crosstest: { t: "Cross-body reach test demo (search)", u: YT("supine horizontal adduction range of motion test shoulder blade stabilized") },
   cross: { t: "Cross-body stretch done right (Prehab Guys)", u: "https://library.theprehabguys.com/vimeo-video/horizontal-adduction-cross-body-stretch/" },
   post:  { t: "Posterior shoulder stretch (Prehab Guys)", u: "https://library.theprehabguys.com/vimeo-video/posterior-shoulder-stretch/" },
   reinold: { t: "Stretching before you throw (Mike Reinold)", u: "https://mikereinold.com/why-and-how-to-stretch-before-you-throw/" }
