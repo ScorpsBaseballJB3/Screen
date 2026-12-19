@@ -4,7 +4,7 @@ const YT = q => "https://www.youtube.com/results?search_query=" + encodeURICompo
 const COURSE = {
   title: "Movement Screen Course",
   owner: "Coach Brooks",
-  passMark: 85,
+  passMark: 73,
   modules: [
   // ───────────────────────── MODULE 1 ─────────────────────────
   {
