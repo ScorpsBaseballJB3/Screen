@@ -37,3 +37,25 @@ const PIC = (() => {
     fix: S(`<rect x="30" y="30" width="80" height="110" rx="10"/>${txt(70,90,"result")}<path ${acc} d="M120 85 L190 85 M180 75 L190 85 L180 95"/><rect x="200" y="30" width="95" height="110" rx="10"/>${txt(247,80,"drill")}${txt(247,100,"retest")}`)
   };
 })();
+// ── Build A: spot-the-mistake + drill pictures ──
+(() => {
+  const S = (b) => `<svg viewBox="0 0 320 170" class="pic" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+  const bad = 'stroke="var(--bad)"', acc = 'stroke="var(--acc)"';
+  const t = (x,y,s,a="middle") => `<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-size="13" text-anchor="${a}">${s}</text>`;
+  const table = `<line x1="20" y1="125" x2="300" y2="125" stroke-width="2" opacity=".5"/>`;
+  const body = `<circle cx="60" cy="108" r="13"/><line x1="73" y1="112" x2="200" y2="114"/><path d="M200 114 L235 90 L265 118"/>`;
+  Object.assign(PIC, {
+    bad_pivot: S(`<circle cx="160" cy="110" r="10"/><line x1="160" y1="110" x2="230" y2="50" stroke-width="6"/><circle ${bad} cx="200" cy="140" r="14"/><line ${bad} x1="200" y1="140" x2="200" y2="40"/><line ${bad} x1="200" y1="140" x2="270" y2="80"/>${t(80,40,"joint →","start")}${t(160,165,"where's the pivot?")}`),
+    bad_nopin: S(`${table}${body}<path ${bad} d="M100 104 q8 -18 20 -6"/><line x1="112" y1="106" x2="150" y2="113" stroke-width="5"/><line x1="150" y1="113" x2="195" y2="75" stroke-width="5"/>${t(105,85,"shoulder rolling up")}${t(160,155,"IR test — what's missing?")}`),
+    bad_elbow: S(`${table}${body}<line x1="110" y1="113" x2="150" y2="135" stroke-width="5" ${bad}/><line x1="150" y1="135" x2="150" y2="72" stroke-width="5"/>${t(185,145,"elbow below shoulder","start")}${t(160,30,"rotation setup — what's off?")}`),
+    bad_arch: S(`${table}<circle cx="60" cy="108" r="13"/><path d="M73 112 Q140 85 200 114"/><path d="M200 114 L235 90 L265 118"/><path ${bad} d="M100 104 Q140 82 180 108" stroke-dasharray="4 4"/><line x1="105" y1="104" x2="25" y2="70" stroke-width="5"/>${t(140,72,"gap under back")}${t(160,155,"flexion — what's off?")}`),
+    bad_cross: S(`<circle cx="160" cy="45" r="15"/><line x1="125" y1="80" x2="195" y2="80"/><line x1="160" y1="60" x2="160" y2="150"/><line x1="125" y1="80" x2="195" y2="35" stroke-width="5"/><path ${bad} d="M115 92 q15 -15 30 -4"/>${t(75,125,"blade sliding","start")}${t(160,165,"cross-body — what's off?")}`),
+    d_cross: S(`<rect x="40" y="20" width="16" height="140" opacity=".5"/><circle cx="100" cy="45" r="15"/><line x1="100" y1="60" x2="100" y2="140"/><line x1="70" y1="80" x2="160" y2="85" ${acc} stroke-width="5"/><path d="M130 85 L150 100"/>${t(210,70,"blade on wall","start")}${t(210,95,"arm across","start")}`),
+    d_ball: S(`<rect x="40" y="20" width="16" height="140" opacity=".5"/><circle cx="68" cy="75" r="9" ${acc}/><circle cx="110" cy="45" r="15"/><line x1="100" y1="60" x2="110" y2="140"/>${t(200,80,"roll slowly","start")}`),
+    d_book: S(`<line x1="20" y1="140" x2="300" y2="140" opacity=".5"/><circle cx="70" cy="110" r="13"/><line x1="83" y1="118" x2="190" y2="125"/><path d="M190 125 L215 100 L240 128"/><path d="M110 115 L110 60" ${acc} stroke-width="5"/><path d="M110 60 A50 50 0 0 0 60 110" stroke-dasharray="4 5"/>`),
+    d_roll: S(`<line x1="20" y1="140" x2="300" y2="140" opacity=".5"/><circle cx="150" cy="122" r="16" ${acc}/><circle cx="90" cy="100" r="13"/><path d="M100 108 Q150 95 200 135 L250 135"/>`),
+    d_wall: S(`<rect x="150" y="15" width="12" height="145" opacity=".5"/><circle cx="135" cy="40" r="13"/><line x1="135" y1="55" x2="135" y2="140"/><path d="M135 75 L100 75 L100 40 M135 75 L170 75" ${acc} stroke-width="4"/><path d="M100 35 L100 15" stroke-dasharray="4 5"/>`),
+    d_lat: S(`<rect x="200" y="90" width="90" height="15" opacity=".6"/><circle cx="190" cy="80" r="12"/><path d="M200 88 Q150 95 110 110 L80 140 L130 140" /><path d="M200 88 L230 88" ${acc} stroke-width="4"/>`),
+    d_band: S(`<circle cx="120" cy="45" r="14"/><line x1="120" y1="60" x2="120" y2="140"/><path d="M120 80 L170 80 L170 40" ${acc} stroke-width="5"/><path d="M170 80 Q230 90 280 85" stroke-dasharray="5 5"/>`)
+  });
+})();
